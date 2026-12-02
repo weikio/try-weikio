@@ -62,6 +62,7 @@ Weik.io $WEIKIO_VERSION is running in this container.
 Admin UI:  http://localhost:8580 (Chrome, Edge or Firefox)
 Admin:     admin@local, who signs in with a password
 CLI:       signed in as the platform admin, in project sandbox and environment devtest
+API:       http://api.localhost:8581, in this container, where an API deployed to devtest is served
 
 Before the first sign-in, choose the admin's password with the one-time link this prints:
   weikio-dev ui-link

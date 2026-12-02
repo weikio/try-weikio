@@ -11,6 +11,9 @@ set -uo pipefail
 
 D="${WEIKIO_DEV_DATA:-/home/weikio/.weikio-dev}"
 DEV_USER=weikio
+# The devtest gateway is reached on this name. A name under localhost is one of the machine's own names, so every call
+# stays on the container's loopback address, and the welcome names it.
+GATEWAY_HOSTNAME=api.localhost
 
 # As root: give the data volume to the developer's user, whose uid the editor may have changed since the volume was
 # made, then run as that user.
@@ -22,6 +25,10 @@ if [ "$(id -u)" = 0 ]; then
         echo "weikio-dev: giving the data volume $D to $DEV_USER (uid $uid)"
         chown -R "$uid:$gid" "$D"
     fi
+    # The line below resolves the gateway's name to the loopback address. The container gets a new /etc/hosts each time
+    # it is made, so the line is added on every start.
+    grep -q "[[:space:]]$GATEWAY_HOSTNAME\$" /etc/hosts 2>/dev/null \
+        || printf '127.0.0.1 %s\n' "$GATEWAY_HOSTNAME" >> /etc/hosts
     exec setpriv --reuid="$uid" --regid="$gid" --init-groups \
         env HOME="/home/$DEV_USER" USER="$DEV_USER" LOGNAME="$DEV_USER" "$0" "$@"
 fi
@@ -270,6 +277,32 @@ setup_sign_in() {
     touch "$STATE/two-factor-off"
 }
 
+# The devtest gateway is seeded without a hostname, because init never gives a gateway the hub's own name, and the hub's
+# name is localhost here. A gateway without a hostname serves nothing, so the name above is set once per installation
+# and an API is served from its first deploy. A gateway that already has the name is left as it is, because a write that
+# changes nothing fails. A write that fails leaves no state file and stops nothing, because the platform runs without a
+# hostname. A start that stopped here would come back only through a reset.
+setup_gateway_hostname() {
+    [ -f "$STATE/gateway-hostname" ] && return 0
+    step "setting up: the devtest gateway's hostname"
+    echo "== get gateways --env devtest" >> "$LOGS/setup.log"
+    local listed
+    if listed="$(WEIKIO_SERVER="$BASE_URL" WEIKIO_API_KEY="$(admin_key)" XDG_CONFIG_HOME="$RUN/client-config" \
+        weikio get gateways --env devtest 2>> "$LOGS/setup.log" < /dev/null)" \
+        && grep -E '^devtest[[:space:]]' <<< "$listed" | grep -q -F "$GATEWAY_HOSTNAME"; then
+        touch "$STATE/gateway-hostname"
+        return 0
+    fi
+    echo "== gateway set devtest --hostname $GATEWAY_HOSTNAME" >> "$LOGS/setup.log"
+    if WEIKIO_SERVER="$BASE_URL" WEIKIO_API_KEY="$(admin_key)" XDG_CONFIG_HOME="$RUN/client-config" \
+        weikio gateway set devtest --env devtest --hostname "$GATEWAY_HOSTNAME" --yes \
+        --reason "Try Weik.io sandbox: devtest's gateway serves an API from its first deploy" >> "$LOGS/setup.log" 2>&1 < /dev/null; then
+        touch "$STATE/gateway-hostname"
+    else
+        say "the devtest gateway's hostname was not set, so an API deployed to devtest is not served until the gateway has a hostname. Set it with: weikio gateway set devtest --hostname api.localhost"
+    fi
+}
+
 # --- every start: the processes -----------------------------------------------------------------------------------
 
 start_hub() {
@@ -368,6 +401,7 @@ bring_up() {
     start_apim || return 1
     start_backend || return 1
     setup_sign_in || return 1
+    setup_gateway_hostname || return 1
     start_leaf || return 1
     start_agent || return 1
     printf 'version=%s\nready_at=%s\nstarted_at=%s\n' "$WEIKIO_VERSION" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \

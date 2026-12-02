@@ -31,6 +31,19 @@ client="$(sed -n '1s/^weikio \([^ ]*\).*/\1/p' "$out/last")"
 server="$(grep -i -m1 -E '^(server|platform)' "$out/last" | grep -o -E '[0-9]{4}\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?' | head -n 1)"
 if [ -n "$client" ] && [ "$client" = "$server" ]; then pass "CLI $client = server $server"; else fail "CLI '$client' and server '$server' differ or are missing"; fi
 
+section "jbang is the version the image pins"
+pinned="$(sed -n 's/^JBANG_VERSION=//p' /usr/local/share/weikio-dev/release)"
+found="$(jbang version 2>/dev/null | head -n 1)"
+if [ -n "$pinned" ] && [ "$found" = "$pinned" ]; then pass "jbang $found"; else fail "jbang is '$found' but the image pins '${pinned:-nothing}'"; fi
+
+section "Camel's diagram drawing finds the DejaVu fonts"
+font="$(fc-match -f '%{file}' 'DejaVu Sans' 2>/dev/null)"
+if [ -f "$font" ] && [ "$(fc-match -f '%{family}' 'DejaVu Sans' 2>/dev/null)" = "DejaVu Sans" ]; then
+    pass "DejaVu Sans: $font"
+else
+    fail "DejaVu Sans isn't installed: fc-match finds '${font:-none}'"
+fi
+
 section "the Weik.io CLI is signed in"
 if show weikio whoami; then pass "weikio whoami"; else fail "weikio whoami"; fi
 
@@ -44,7 +57,14 @@ if [ "$required" = false ]; then pass "twoFactorRequired is false"; else fail "t
 
 section "agent dev is online in devtest"
 show weikio get agents --env devtest
-if grep -E '(^|[[:space:]])dev([[:space:]]|$)' "$out/last" | grep -q -i -E 'online|true|yes'; then pass "agent dev online"; else fail "agent dev is not listed online"; fi
+if grep -E '(^|[[:space:]])dev([[:space:]]|$)' "$out/last" | grep -q -i -E 'online|true|yes'; then pass "agent dev online"; else fail "agent dev isn't listed online"; fi
+
+section "the devtest gateway serves the address in the welcome"
+if show weikio get gateways --env devtest && grep -E '^devtest[[:space:]]' "$out/last" | grep -q -F 'api.localhost'; then
+    pass "the devtest gateway's hostnames contain api.localhost"
+else
+    fail "the devtest gateway's hostnames don't contain api.localhost"
+fi
 
 section "weikio init $name"
 cd "$work" || exit 99

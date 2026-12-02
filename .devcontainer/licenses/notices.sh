@@ -16,6 +16,8 @@ out=${2:?usage: notices.sh <folder of inputs> <output folder>}
 tool=$(cd "$(dirname "$0")" && pwd)/third-party-notices.sh
 : "${WEIKIO_VERSION:?WEIKIO_VERSION names the release the image is built from}"
 : "${GOMODCACHE:?GOMODCACHE names the folder the Go modules are downloaded into}"
+: "${JBANG_VERSION:?JBANG_VERSION names the JBang version the image holds}"
+: "${JBANG_SHA256:?JBANG_SHA256 names the checksum of the archive the image installs JBang from}"
 mkdir -p "$out"
 
 # Prints the sections of a notices file whose headings the list names (keep) or does not name (drop), stopping at the
@@ -118,6 +120,8 @@ done < "$in/programs.txt"
         version=${version%%-alpine*}
         "$tool" artefact "$program" "$version" "$licence" "$image, its $path" "$(sha256sum "$in/bin/$program" | cut -d ' ' -f 1)"
     done < "$in/programs.txt"
+    "$tool" artefact jbang "$JBANG_VERSION" MIT \
+        "https://github.com/jbangdev/jbang/releases/download/v$JBANG_VERSION/jbang-$JBANG_VERSION.zip" "$JBANG_SHA256" /licenses/jbang/LICENSE
     while read -r program licence image path; do
         [ -n "$program" ] || continue
         "$tool" go "$program" "$out/$program.modules" "$GOMODCACHE"

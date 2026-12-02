@@ -24,11 +24,12 @@ code try-weikio
 Then run **Dev Containers: Reopen in Container**. The first time, the image is built, which takes a few minutes. Setting up the platform then takes less than a minute, and the terminal shows:
 
 ```
-Weik.io 2026.2.4 is running in this container.
+Weik.io 2026.2.5 is running in this container.
 
 Admin UI:  http://localhost:8580 (Chrome, Edge or Firefox)
 Admin:     admin@local, who signs in with a password
 CLI:       signed in as the platform admin, in project sandbox and environment devtest
+API:       http://api.localhost:8581, in this container, where an API deployed to devtest is served
 ```
 
 `"WEIKIO_ANIMATION": "off"` in the devcontainer's `remoteEnv` turns off the animation the terminal shows before these lines. From the command line, start the container with `devcontainer up --workspace-folder .` and open a shell in it with `devcontainer exec --workspace-folder . bash`. The command line forwards no port, so before you open the admin UI, run `node .devcontainer/forward-admin-ui.js` on your machine in the same folder and leave it running.

@@ -21,4 +21,9 @@ if [ ! -f "$jar" ]; then
     echo "camel: this container has no Camel $version; it runs Camel $(ls "$launchers" | sed -n 's/^camel-launcher-\(.*\)\.jar$/\1/p' | paste -sd ' ' | sed 's/ / and /g')." >&2
     exit 2
 fi
-exec java -jar "$jar" "${arguments[@]}"
+# The launcher keeps its settings and its plugin registry in the home it runs with, and one registry serves every
+# Camel line. A plugin a line installs there makes an older line refuse to start when the plugin needs a newer Camel
+# than the older line is (camel mcp installs the mcp plugin). Each line therefore runs with a home of its own.
+line_home="$HOME/.camel-jbang/$version"
+mkdir -p "$line_home"
+exec java -Duser.home="$line_home" -jar "$jar" "${arguments[@]}"
