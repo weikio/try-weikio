@@ -4,11 +4,11 @@
 # context, so the image needs nothing else from this repository.
 
 # --- the release --------------------------------------------------------------------------------------------------
-ARG WEIKIO_VERSION=2026.2.6
-ARG WEIKIO_CLI_SHA256=78dc98864e9b9597ea99e67e631da2a55ed723f14bd1a7038dc8696d5b1e313b
-ARG BACKEND_IMAGE=docker.io/weikio/weikio-backend:2026.2.6@sha256:4344a63ffd334bb2737b52c74e8f91322e2a7e18e9801b3e3a2d56ea9fa6b325
-ARG AGENT_IMAGE=docker.io/weikio/weikio-agent:2026.2.6@sha256:ba86e122d13b8053b4c7df57030266ec9d978747cfafa4929ab76e57e8c2d2bb
-ARG APIM_IMAGE=docker.io/weikio/weikio-apim:2026.2.6@sha256:0b75615633f863819c9bf591b94c71ed65077d2fd975566e41bf870d78ca91d8
+ARG WEIKIO_VERSION=2026.2.7
+ARG WEIKIO_CLI_SHA256=0ec93baa7f8d48c88f95613525e9380cfa580689450a5f1c8df047d62a52faba
+ARG BACKEND_IMAGE=docker.io/weikio/weikio-backend:2026.2.7@sha256:81fc6acc7dccd11c3a3dda905ebda4490f1cc20f86be03647507e9303dc9e391
+ARG AGENT_IMAGE=docker.io/weikio/weikio-agent:2026.2.7@sha256:eac83a98463cb51b46044187b3ba66e09a1f0ac64e0d1c8bea04da9ce8904a18
+ARG APIM_IMAGE=docker.io/weikio/weikio-apim:2026.2.7@sha256:6005693ea647db902e356566cf1f3c786513e32aa6a83105cb786913214247ae
 ARG NATS_IMAGE=docker.io/library/nats:2.14.7-alpine3.22@sha256:4063edae0717ba5f7501bfde75f97fd9b57f5b93597b92c70b6a6fbbf6a74e06
 ARG VICTORIA_LOGS_IMAGE=docker.io/victoriametrics/victoria-logs:v1.52.0@sha256:47b820890d64c4575a2a0a46415dcd8a4fd59a0f1fcd6a377693d7aea639442e
 ARG VICTORIA_METRICS_IMAGE=docker.io/victoriametrics/victoria-metrics:v1.153.0@sha256:5eff7af5341e401471002f58d106d399e614a62f3d240f2dbc21901e49eed5dd
